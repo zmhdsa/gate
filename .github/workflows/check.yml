@@ -1,10 +1,13 @@
 name: VPN Gate Node Check
 
-# 每 2 小时自动检测一次；也可在 Actions 页面手动 Run workflow。
+# 每 2 小时自动检测一次；push 到 main 时也会立即运行一次，也可手动 Run workflow。
 # 额度建议：Cloudflare Workers 免费日额 10 万次；单次检测约消耗 150~200 次请求。
 # 注意：仓库连续 60 天无提交会自动暂停定时任务。
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     - cron: '0 */2 * * *'
   workflow_dispatch:
