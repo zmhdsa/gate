@@ -1,12 +1,12 @@
 name: VPN Gate Node Check
 
-# 模板仓库默认不自动运行；Fork 后如需定时更新，取消下方 schedule 两行的 # 注释即可。
-# 额度建议：Cloudflare Workers 免费日额 10 万次，设每 2~4 小时一次（如 '0 */2 * * *'），
-# 单次检测约消耗 150~200 次请求（全天仅占 ~2%）；仓库连续 60 天无提交会自动暂停定时任务。
+# 每 2 小时自动检测一次；也可在 Actions 页面手动 Run workflow。
+# 额度建议：Cloudflare Workers 免费日额 10 万次；单次检测约消耗 150~200 次请求。
+# 注意：仓库连续 60 天无提交会自动暂停定时任务。
 
 on:
-  # schedule:
-  #   - cron: '0 */2 * * *'
+  schedule:
+    - cron: '0 */2 * * *'
   workflow_dispatch:
     inputs:
       max_nodes:
@@ -48,19 +48,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Validate worker secret
+      - name: Validate worker domain
         env:
-          DOMAIN: ${{ secrets.DOMAIN }}
+          DOMAIN: check.ym3.ccwu.cc
         run: |
           if [ -z "${DOMAIN}" ]; then
-            echo "::error::未配置检测地址。请在仓库 Settings → Secrets and variables → Actions 中新增 Secret：DOMAIN（只填 Worker 的 host，例如 abc.workers.dev）"
+            echo "::error::未配置检测地址。"
             exit 1
           fi
           echo "检测域名已配置：${DOMAIN}"
 
       - name: Run pipeline
         env:
-          CHECK_WORKER: "https://${{ secrets.DOMAIN }}/check?sstp=vpn:vpn@"
+          CHECK_WORKER: "https://check.ym3.ccwu.cc/check?sstp=vpn:vpn@"
           CHECK_CONCURRENCY: ${{ github.event.inputs.concurrency || '20' }}
           CHECK_TIMEOUT: ${{ github.event.inputs.timeout || '25' }}
           MAX_CHECK_NODES: ${{ github.event.inputs.max_nodes || '150' }}
