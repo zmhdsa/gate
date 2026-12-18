@@ -1,5 +1,7 @@
 # gate
 
+> 已部署到 zmhdsa/gate：检测后端 check.ym3.ccwu.cc，订阅面板 sub.ym3.ccwu.cc。
+
 自动检测 [VPN Gate](https://www.vpngate.net/) 的 **SSTP(TCP)** 节点可用性，并用 Cloudflare Worker 实测出口 IP，最后把结果发布到 GitHub Pages，供 edgetunnel 之类的项目当作「自定义优选 IP / 订阅」使用。
 
 > 这是一个模板仓库：**你只需要 Fork、添加一个 Secret、手动跑一次**，不需要改代码。
@@ -52,7 +54,7 @@ GitHub Actions (手动或 cron)
 ```yaml
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '0 */2 * * *'
 ```
 
 注意事项：
