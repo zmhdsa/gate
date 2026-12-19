@@ -1,14 +1,14 @@
 name: VPN Gate Node Check
 
-# 每小时自动检测一次；push 到 main 时也会立即运行一次，也可手动 Run workflow。
-# 优化：检测全部候选节点、提高并发、按国家只保留延迟最低的住宅节点、减少重复线路。
+# 每 30 分钟自动检测一次；push 到 main 时也会立即运行一次，也可手动 Run workflow。
+# 优化：检测全部候选、提高并发、重试两次，并在生成后只保留延迟最低的 12 个住宅出口（去重、单条线路）。
 
 on:
   push:
     branches:
       - main
   schedule:
-    - cron: '0 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       max_nodes:
@@ -66,12 +66,18 @@ jobs:
           CHECK_CONCURRENCY: ${{ github.event.inputs.concurrency || '32' }}
           CHECK_TIMEOUT: ${{ github.event.inputs.timeout || '30' }}
           MAX_CHECK_NODES: ${{ github.event.inputs.max_nodes || '0' }}
-          CHECK_RETRIES: '1'
-          EDGE_PER_NODE: '2'
-          MAX_RESIDENTIAL_PER_COUNTRY: '10'
+          CHECK_RETRIES: '2'
+          EDGE_PER_NODE: '1'
+          MAX_RESIDENTIAL_PER_COUNTRY: '20'
           MAX_DATACENTER_PER_COUNTRY: '2'
           MIN_SUCCESS_RATIO: '0'
         run: python vpngate.py
+
+      - name: Select fastest nodes
+        env:
+          TOP_N: '12'
+          PUBLIC_DIR: 'public'
+        run: python select_nodes.py
 
       - name: Ensure GitHub Pages is enabled
         env:
